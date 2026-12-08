@@ -152,7 +152,12 @@ test.describe("Protocolos (RAG)", () => {
 
   test("rechaza archivos que no son protocolos", async ({ page }) => {
     await page.goto("/protocolos");
-    await page.locator("#protocol-file").setInputFiles({
+    // Espera a que termine el streaming/hidratación: durante el intercambio de
+    // Suspense existe una copia oculta del formulario con el mismo id.
+    await expect(
+      page.getByRole("button", { name: "Subir e indexar" })
+    ).toBeVisible();
+    await page.locator("#protocol-file:visible").setInputFiles({
       buffer: Buffer.from("MZ\u0000\u0000binario"),
       mimeType: "text/markdown",
       name: "malicioso.md",
