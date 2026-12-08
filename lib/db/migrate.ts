@@ -1,7 +1,5 @@
 import { config } from "dotenv";
-import { drizzle } from "drizzle-orm/postgres-js";
-import { migrate } from "drizzle-orm/postgres-js/migrator";
-import postgres from "postgres";
+import { runMigrations } from "./run-migrations";
 
 config({
   path: ".env.local",
@@ -13,20 +11,7 @@ const runMigrate = async () => {
     process.exit(0);
   }
 
-  const connection = postgres(process.env.POSTGRES_URL, {
-    max: 1,
-    // Avisos compactos (p. ej. "pgvector no está instalado" de la 0003).
-    onnotice: (notice) => console.log(`NOTICE: ${notice.message}`),
-  });
-  const db = drizzle(connection);
-
-  console.log("Running migrations...");
-
-  const start = Date.now();
-  await migrate(db, { migrationsFolder: "./lib/db/migrations" });
-  const end = Date.now();
-
-  console.log("Migrations completed in", end - start, "ms");
+  await runMigrations({ connectionString: process.env.POSTGRES_URL });
   process.exit(0);
 };
 

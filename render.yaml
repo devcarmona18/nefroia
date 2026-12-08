@@ -1,0 +1,40 @@
+# Blueprint de Render: NefroIA 100 % gratis (Render free + Neon free + Gemini free).
+# Guía paso a paso: docs/despliegue-gratis.md
+services:
+  - type: web
+    name: nefroia
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /ping
+    autoDeploy: true
+    envVars:
+      # --- Secretos: se piden en el panel de Render al crear el Blueprint ---
+      - key: POSTGRES_URL # cadena de conexión de Neon (con ?sslmode=require)
+        sync: false
+      - key: GOOGLE_GENERATIVE_AI_API_KEY # clave gratuita de Google AI Studio
+        sync: false
+      - key: NEFROIA_SSO_SECRET # el MISMO valor que en hoja-diaria-renal (>= 32 caracteres)
+        sync: false
+      - key: AUTH_SECRET
+        generateValue: true
+      # --- URL pública (si Render asigna otro nombre, cámbiala y redespliega) ---
+      - key: AUTH_URL
+        value: https://nefroia.onrender.com
+      - key: NEXT_PUBLIC_APP_URL
+        value: https://nefroia.onrender.com
+      - key: AUTH_TRUST_HOST
+        value: "true"
+      # --- Integración con Hoja Diaria Renal ---
+      - key: HOJA_DIARIA_ORIGIN
+        value: https://hoja-diaria-renal.onrender.com
+      # --- IA y RAG gratuitos (Gemini) ---
+      - key: AI_DEFAULT_MODEL
+        value: google/gemini-flash-lite-latest
+      - key: AI_TITLE_MODEL
+        value: google/gemini-flash-lite-latest
+      - key: EMBEDDING_PROVIDER
+        value: google
+      # --- Migraciones al arrancar (Render gratis no tiene pre-deploy) ---
+      - key: RUN_MIGRATIONS_ON_START
+        value: "true"

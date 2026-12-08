@@ -34,7 +34,11 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \
     PORT=3000 \
-    EMBEDDING_CACHE_DIR=/app/.cache/transformers
+    EMBEDDING_CACHE_DIR=/app/.cache/transformers \
+    NODE_OPTIONS=--max-old-space-size=384
+# NODE_OPTIONS: tope del heap de V8 para hosting de 512 MB (Render gratis). Con
+# más RAM (p. ej. EMBEDDING_PROVIDER=local) súbelo con la variable de entorno
+# NODE_OPTIONS=--max-old-space-size=1024 en el servicio.
 
 # Caché escribible del modelo de embeddings local (se descarga en el primer
 # uso; para entornos sin red, monta un volumen ya poblado en esta ruta).
@@ -46,6 +50,9 @@ RUN groupadd --system --gid 1001 nodejs \
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+# Migraciones SQL: las aplica el propio servidor al arrancar si
+# RUN_MIGRATIONS_ON_START=true (instrumentation.ts), sin paso previo al deploy.
+COPY --from=builder --chown=nextjs:nodejs /app/lib/db/migrations ./lib/db/migrations
 
 USER nextjs
 EXPOSE 3000
