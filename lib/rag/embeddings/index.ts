@@ -1,15 +1,21 @@
+import { createGoogleEmbedder } from "./google";
 import { createHashEmbedder } from "./hash";
 import { createLocalE5Embedder } from "./local-e5";
 import { createOpenAIEmbedder } from "./openai";
 import type { Embedder } from "./types";
 
-export type EmbeddingProviderName = "local" | "openai" | "hash";
+export type EmbeddingProviderName = "local" | "openai" | "google" | "hash";
 
 export function resolveEmbeddingProvider(
   env: Record<string, string | undefined> = process.env
 ): EmbeddingProviderName {
   const requested = env.EMBEDDING_PROVIDER?.trim().toLowerCase();
-  if (requested === "local" || requested === "openai" || requested === "hash") {
+  if (
+    requested === "local" ||
+    requested === "openai" ||
+    requested === "google" ||
+    requested === "hash"
+  ) {
     return requested;
   }
   // En pruebas (Playwright/CI) no hay red: embedder determinista.
@@ -39,10 +45,22 @@ export function getEmbedder(): Embedder {
       embedder = createOpenAIEmbedder(apiKey);
       break;
     }
+    case "google": {
+      const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+      if (!apiKey) {
+        throw new Error(
+          "EMBEDDING_PROVIDER=google requiere GOOGLE_GENERATIVE_AI_API_KEY configurada."
+        );
+      }
+      embedder = createGoogleEmbedder({ apiKey });
+      break;
+    }
     case "hash":
       embedder = createHashEmbedder();
       break;
     default:
+      // @huggingface/transformers se importa de forma perezosa dentro de
+      // local-e5.ts: no se carga con EMBEDDING_PROVIDER=google/openai/hash.
       embedder = createLocalE5Embedder();
   }
   cached = { embedder, name };
