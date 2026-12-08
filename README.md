@@ -136,13 +136,14 @@ Todas están documentadas en [`.env.example`](.env.example). Las principales:
 | --- | --- | --- |
 | `AUTH_SECRET` | Sí | Secreto de sesión (`openssl rand -base64 32`). |
 | `POSTGRES_URL` | Sí | Conexión a PostgreSQL. |
-| `ANTHROPIC_API_KEY` | Sí | Proveedor de IA por defecto. |
-| `OPENAI_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` | No | Habilitan los modelos de OpenAI / Google. |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` | Al menos una | Cada clave habilita los modelos de su proveedor. Con solo la de Google (plan gratuito), Gemini es el modelo por defecto. |
+| `AI_DEFAULT_MODEL`, `AI_TITLE_MODEL` | No | Modelo del chat y de los títulos (`proveedor/modelo`, p. ej. `google/gemini-flash-lite-latest`). |
+| `RUN_MIGRATIONS_ON_START` | No | `true` = el servidor migra la base de datos al arrancar (idempotente, con advisory lock). |
 | `REDIS_URL` | No | Streams reanudables y límites compartidos entre instancias. |
 | `S3_BUCKET`, `S3_ENDPOINT`, `S3_PUBLIC_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | No* | Almacenamiento de archivos (*sin él, la subida se desactiva). |
 | `RATE_LIMIT_*`, `AUTH_RATE_LIMIT_*` | No | Límites de mensajes y de intentos de acceso. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | No | Activa la exportación de trazas. |
-| `EMBEDDING_PROVIDER` | No | `local` (e5, por defecto), `openai` o `hash` (pruebas, sin red). |
+| `EMBEDDING_PROVIDER` | No | `local` (e5, por defecto), `google` (Gemini, 384 dim., gratis), `openai` o `hash` (pruebas, sin red). |
 | `EMBEDDING_CACHE_DIR` | No | Caché del modelo de embeddings local. |
 | `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` | No | Credenciales del usuario de `pnpm db:seed`. |
 | `NEFROIA_SSO_SECRET` | No | Secreto compartido con Hoja Diaria (≥ 32 caracteres). Sin él, el SSO rechaza todo. |
@@ -171,6 +172,8 @@ La imagen del `Dockerfile` es multi-stage, usa la salida `standalone` de Next.js
 2. Aplica las migraciones antes de cada despliegue con el target `migrate`: `docker build --target migrate -t nefroia-migrate . && docker run --rm -e POSTGRES_URL=... nefroia-migrate`.
 3. Ejecuta la app con las variables de entorno anteriores, un PostgreSQL gestionado, Redis y un bucket S3 **privado**.
 4. Sirve la app detrás de HTTPS y define `AUTH_URL` y `NEXT_PUBLIC_APP_URL` con la URL pública.
+
+**Despliegue 100 % gratuito** (Render free + Neon free + Gemini free, sin S3 ni Redis): ver [`docs/despliegue-gratis.md`](docs/despliegue-gratis.md) y el Blueprint [`render.yaml`](render.yaml).
 
 La integración continua (`.github/workflows/ci.yml`) ejecuta lint, tipos, pruebas unitarias, build y pruebas e2e contra un PostgreSQL de servicio, sin secretos de producción.
 

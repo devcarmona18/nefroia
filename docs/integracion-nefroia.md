@@ -117,6 +117,6 @@ Rotación del secreto: cambia el valor en los dos servicios a la vez; los tokens
 ## 9. Despliegue pendiente
 
 1. Crear el servicio web de NefroIA en Render (imagen Docker del repositorio, healthcheck `/ping`) con PostgreSQL gestionado (Neon, con la extensión `pgvector` para HNSW; sin ella funciona con ranking exacto) y aplicar migraciones (`pnpm db:migrate` o el target `migrate`).
-2. Definir en NefroIA `AUTH_SECRET`, `POSTGRES_URL`, `ANTHROPIC_API_KEY` (u otro proveedor), `AUTH_URL`/`NEXT_PUBLIC_APP_URL`, `NEFROIA_SSO_SECRET` y `HOJA_DIARIA_ORIGIN`; opcionalmente `REDIS_URL` y S3.
+2. (Sin costo: ver [`despliegue-gratis.md`](despliegue-gratis.md).) Definir en NefroIA `AUTH_SECRET`, `POSTGRES_URL`, `ANTHROPIC_API_KEY` (u otro proveedor), `AUTH_URL`/`NEXT_PUBLIC_APP_URL`, `NEFROIA_SSO_SECRET` y `HOJA_DIARIA_ORIGIN`; opcionalmente `REDIS_URL` y S3.
 3. Definir en Hoja Diaria `NEFROIA_URL` y el mismo `NEFROIA_SSO_SECRET`, y redesplegar.
 4. Comprobar: abrir «IA» en Hoja Diaria (escritorio y móvil) y «Abrir en pestaña nueva».
