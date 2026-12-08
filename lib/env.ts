@@ -14,9 +14,24 @@ export function validateEnv() {
   if (!process.env.POSTGRES_URL) {
     problems.push("POSTGRES_URL no está definida.");
   }
-  if (!(process.env.PLAYWRIGHT || process.env.ANTHROPIC_API_KEY)) {
+  if (
+    !(
+      process.env.PLAYWRIGHT ||
+      process.env.ANTHROPIC_API_KEY ||
+      process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
+      process.env.OPENAI_API_KEY
+    )
+  ) {
     problems.push(
-      "ANTHROPIC_API_KEY no está definida: el asistente no podrá responder."
+      "No hay ninguna API key de IA (ANTHROPIC_API_KEY, GOOGLE_GENERATIVE_AI_API_KEY u OPENAI_API_KEY): el asistente no podrá responder."
+    );
+  }
+  if (
+    process.env.EMBEDDING_PROVIDER?.trim().toLowerCase() === "google" &&
+    !process.env.GOOGLE_GENERATIVE_AI_API_KEY
+  ) {
+    problems.push(
+      "EMBEDDING_PROVIDER=google requiere GOOGLE_GENERATIVE_AI_API_KEY."
     );
   }
   if (!process.env.S3_BUCKET) {

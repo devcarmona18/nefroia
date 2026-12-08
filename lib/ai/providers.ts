@@ -11,22 +11,22 @@ import {
   DEFAULT_CHAT_MODEL,
   findModel,
   type ModelProvider,
+  PROVIDER_DEFAULTS,
   parseModelId,
   TITLE_MODEL_ID,
 } from "./models";
 
 /**
- * Proveedores de IA directos (sin gateway).
- * - Anthropic es el proveedor por defecto y siempre se lista.
- * - OpenAI y Google solo se habilitan si su API key está configurada.
+ * Proveedores de IA directos (sin gateway). Cada proveedor se habilita solo si
+ * su API key está configurada. Si no hay ninguna, se lista Anthropic para que
+ * el selector no quede vacío (el chat avisará de que falta la clave).
  */
-export function isProviderEnabled(provider: ModelProvider): boolean {
-  if (isTestEnvironment) {
-    return true;
-  }
+const PROVIDER_ORDER: ModelProvider[] = ["anthropic", "google", "openai"];
+
+function hasApiKey(provider: ModelProvider): boolean {
   switch (provider) {
     case "anthropic":
-      return true;
+      return Boolean(process.env.ANTHROPIC_API_KEY);
     case "openai":
       return Boolean(process.env.OPENAI_API_KEY);
     case "google":
@@ -34,6 +34,16 @@ export function isProviderEnabled(provider: ModelProvider): boolean {
     default:
       return false;
   }
+}
+
+export function isProviderEnabled(provider: ModelProvider): boolean {
+  if (isTestEnvironment) {
+    return true;
+  }
+  if (hasApiKey(provider)) {
+    return true;
+  }
+  return provider === "anthropic" && !PROVIDER_ORDER.some(hasApiKey);
 }
 
 export function getEnabledModels(): ChatModel[] {
@@ -44,15 +54,25 @@ export function isModelAllowed(modelId: string): boolean {
   return getEnabledModels().some((m) => m.id === modelId);
 }
 
+/** Modelo por defecto efectivo: AI_DEFAULT_MODEL si está habilitado; si no, el del primer proveedor con clave. */
+export function getDefaultModelId(): string {
+  if (isModelAllowed(DEFAULT_CHAT_MODEL)) {
+    return DEFAULT_CHAT_MODEL;
+  }
+  for (const provider of PROVIDER_ORDER) {
+    if (isProviderEnabled(provider)) {
+      return PROVIDER_DEFAULTS[provider].chat;
+    }
+  }
+  return DEFAULT_CHAT_MODEL;
+}
+
 /** Devuelve el id solicitado si está habilitado; si no, un modelo válido. */
 export function resolveModelId(requested: string | undefined): string {
   if (requested && isModelAllowed(requested)) {
     return requested;
   }
-  if (isModelAllowed(DEFAULT_CHAT_MODEL)) {
-    return DEFAULT_CHAT_MODEL;
-  }
-  return getEnabledModels()[0]?.id ?? DEFAULT_CHAT_MODEL;
+  return getDefaultModelId();
 }
 
 export const myProvider = isTestEnvironment
@@ -95,6 +115,14 @@ export function getTitleModel() {
   if (isTestEnvironment && myProvider) {
     return myProvider.languageModel("title-model");
   }
-  const id = findModel(TITLE_MODEL_ID) ? TITLE_MODEL_ID : DEFAULT_CHAT_MODEL;
+  let id = getDefaultModelId();
+  if (isModelAllowed(TITLE_MODEL_ID)) {
+    id = TITLE_MODEL_ID;
+  } else {
+    const provider = findModel(id)?.provider;
+    if (provider) {
+      id = PROVIDER_DEFAULTS[provider].title;
+    }
+  }
   return getLanguageModel(id);
 }

@@ -65,10 +65,25 @@ export const chatModels: ChatModel[] = [
     provider: "openai",
     reasoningEffort: "low",
   },
+  // Gemini (Google AI Studio). Los alias `-latest` siguen al modelo vigente de
+  // cada familia y no se retiran; los ids fijados 2.5 son la opción estable.
+  // El plan gratuito aplica límites por modelo (ver docs/despliegue-gratis.md).
   {
-    capabilities: { reasoning: true, tools: true, vision: true },
-    id: "google/gemini-2.5-pro",
-    name: "Gemini 2.5 Pro",
+    capabilities: { reasoning: false, tools: true, vision: true },
+    id: "google/gemini-flash-lite-latest",
+    name: "Gemini Flash-Lite",
+    provider: "google",
+  },
+  {
+    capabilities: { reasoning: false, tools: true, vision: true },
+    id: "google/gemini-flash-latest",
+    name: "Gemini Flash",
+    provider: "google",
+  },
+  {
+    capabilities: { reasoning: false, tools: true, vision: true },
+    id: "google/gemini-2.5-flash-lite",
+    name: "Gemini 2.5 Flash-Lite",
     provider: "google",
   },
   {
@@ -77,10 +92,33 @@ export const chatModels: ChatModel[] = [
     name: "Gemini 2.5 Flash",
     provider: "google",
   },
+  {
+    capabilities: { reasoning: true, tools: true, vision: true },
+    id: "google/gemini-2.5-pro",
+    name: "Gemini 2.5 Pro",
+    provider: "google",
+  },
 ];
 
 const FALLBACK_DEFAULT_MODEL = "anthropic/claude-sonnet-4-5";
 const FALLBACK_TITLE_MODEL = "anthropic/claude-haiku-4-5";
+
+/**
+ * Modelo por defecto y modelo de títulos de cada proveedor. Se usan cuando
+ * `AI_DEFAULT_MODEL` / `AI_TITLE_MODEL` no están definidos o apuntan a un
+ * proveedor sin API key (p. ej. solo hay GOOGLE_GENERATIVE_AI_API_KEY).
+ */
+export const PROVIDER_DEFAULTS: Record<
+  ModelProvider,
+  { chat: string; title: string }
+> = {
+  anthropic: { chat: FALLBACK_DEFAULT_MODEL, title: FALLBACK_TITLE_MODEL },
+  google: {
+    chat: "google/gemini-flash-lite-latest",
+    title: "google/gemini-flash-lite-latest",
+  },
+  openai: { chat: "openai/gpt-5-mini", title: "openai/gpt-5-mini" },
+};
 
 /** Modelo por defecto (configurable con `AI_DEFAULT_MODEL`). */
 export const DEFAULT_CHAT_MODEL =
