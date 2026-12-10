@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { signIn } from "@/app/(auth)/auth";
+import { publicUrl } from "@/lib/public-url";
 import { isSecureRequest } from "@/lib/secure-request";
 
 export async function GET(request: Request) {
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
 
   if (token) {
     const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-    return NextResponse.redirect(new URL(`${base}/`, request.url));
+    return NextResponse.redirect(publicUrl(`${base}/`, request));
   }
 
   return signIn("guest", { redirect: true, redirectTo: redirectUrl });

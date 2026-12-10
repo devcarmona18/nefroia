@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { guestRegex } from "./lib/constants";
+import { publicUrl } from "./lib/public-url";
 import { isSecureRequest } from "./lib/secure-request";
 import { frameAncestorsPolicy } from "./lib/sso/config";
 
@@ -88,14 +89,14 @@ async function handle(request: NextRequest) {
     const redirectUrl = encodeURIComponent(new URL(request.url).pathname);
 
     return NextResponse.redirect(
-      new URL(`${base}/api/auth/guest?redirectUrl=${redirectUrl}`, request.url)
+      publicUrl(`${base}/api/auth/guest?redirectUrl=${redirectUrl}`, request)
     );
   }
 
   const isGuest = guestRegex.test(token?.email ?? "");
 
   if (token && !isGuest && ["/login", "/register"].includes(path)) {
-    return NextResponse.redirect(new URL(`${base}/`, request.url));
+    return NextResponse.redirect(publicUrl(`${base}/`, request));
   }
 
   return NextResponse.next();

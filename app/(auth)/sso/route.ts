@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { signIn } from "@/app/(auth)/auth";
 import { LOCALE_COOKIE, resolveLocale } from "@/i18n/config";
+import { publicUrl } from "@/lib/public-url";
 import {
   crossSiteCookieOptions,
   EMBED_COOKIE,
@@ -72,7 +73,7 @@ export async function GET(request: Request) {
   }
 
   const response = NextResponse.redirect(
-    new URL(`${BASE_PATH}/sso/check`, request.url),
+    publicUrl(`${BASE_PATH}/sso/check`, request),
     303
   );
   response.headers.set("Cache-Control", "no-store");
